@@ -8,7 +8,11 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"unsafe"
 
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/driver"
+	"github.com/tailscale/win"
 	"golang.design/x/hotkey"
 	"golang.org/x/sys/windows/registry"
 )
@@ -224,4 +228,52 @@ func deleteSchtasks() bool {
 	cmd := exec.Command("schtasks", "/delete", "/tn", fn, "/f")
 	err := cmd.Run()
 	return err == nil
+}
+
+func GetMonitorInfo(hwnd win.HWND, name string) (string, win.RECT) {
+	monitor := win.MonitorFromWindow(hwnd, win.MONITOR_DEFAULTTONEAREST)
+
+	var info win.MONITORINFO
+	info.CbSize = uint32(unsafe.Sizeof(info))
+
+	if !win.GetMonitorInfo(monitor, &info) {
+		return "", win.RECT{}
+	}
+
+	key := fmt.Sprintf("%s_%d_%d",
+		name, info.RcMonitor.Left, info.RcMonitor.Top)
+
+	return key, info.RcWork
+}
+
+func SaveWindowPosition(w fyne.Window, name string) {
+	native, ok := w.(driver.NativeWindow)
+	if !ok {
+		return
+	}
+
+	native.RunNative(func(ctx any) {
+		c, ok := ctx.(driver.WindowsWindowContext)
+		if !ok {
+			return
+		}
+
+		hwnd := win.HWND(c.HWND)
+		if hwnd == 0 || win.IsIconic(hwnd) {
+			return
+		}
+
+		key, _ := GetMonitorInfo(hwnd, name)
+		var pos win.POINT
+		if key != "" && win.ClientToScreen(hwnd, &pos) {
+			fyne.CurrentApp().Preferences().SetIntList(
+				key, []int{int(pos.X), int(pos.Y)},
+			)
+		}
+	})
+}
+
+func GetActiveMonitor(name string) (string, int, int) {
+	key, rect := GetMonitorInfo(win.GetForegroundWindow(), name)
+	return key, int(rect.Left), int(rect.Top)
 }

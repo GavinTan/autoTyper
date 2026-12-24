@@ -9,28 +9,28 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Setup go
-        uses: actions/setup-go@v6
+        uses: actions/setup-go@v7
         with:
-          go-version: "1.25"
+          go-version: "1.27"
 
       - name: Install fyne-cross
-        run: go install github.com/gavintan/fyne-cross@v1.6.1-fix
+        run: go install github.com/gavintan/fyne-cross@v1.6.3-fix2
 
       - name: Build
         run: |
           make dist
 
       - name: Run upx
-        uses: svenstaro/upx-action@v2
+        uses: crazy-max/ghaction-upx@v4
         with:
           files: |
             release/*
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release
           path: release
@@ -39,16 +39,16 @@ jobs:
     needs: build
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Setup go
-        uses: actions/setup-go@v6
+        uses: actions/setup-go@v7
         with:
-          go-version: "1.25"
+          go-version: "1.27"
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: release
           path: release
@@ -58,9 +58,9 @@ jobs:
           make create_dmg
 
       - name: Run GoReleaser
-        uses: goreleaser/goreleaser-action@v4
+        uses: goreleaser/goreleaser-action@v7
         with:
-          version: latest
+          version: "~> v2"
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.ACTION_TOKEN }}

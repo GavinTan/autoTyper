@@ -25,6 +25,7 @@ import (
 	"fyne.io/fyne/v2/driver/desktop"
 	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
+	"fyne.io/systray"
 
 	"github.com/gavintan/autoTyper/config"
 	"github.com/gavintan/autoTyper/ipc"
@@ -231,6 +232,7 @@ func openInputWindow() {
 	inputWindow.SetFixedSize(true)
 
 	textInput := widget.NewMultiLineEntry()
+	textInput.Wrapping = fyne.TextWrapBreak
 	textInput.Validator = validation.NewRegexp(`\S`, "必填")
 
 	form := &widget.Form{
@@ -266,14 +268,27 @@ func openInputWindow() {
 		CancelText: "取消",
 	}
 
-	inputWindow.SetCloseIntercept(func() {
-		inputWindow.Close()
+	inputWindow.SetOnClosed(func() {
+		SaveWindowPosition(inputWindow, "inputWindowPos")
 		inputWindow = nil
 	})
 
 	inputWindow.SetContent(form)
-	inputWindow.Resize(fyne.NewSize(360, 160))
-	inputWindow.CenterOnScreen()
+	inputWindow.Resize(fyne.NewSize(360, form.MinSize().Height+theme.Padding()*2))
+
+	key, x, y := GetActiveMonitor("inputWindowPos")
+	if dw, ok := inputWindow.(desktop.Window); ok && key != "" {
+		pos := fyne.CurrentApp().Preferences().IntList(key)
+		if len(pos) == 2 {
+			dw.RequestPosition(pos[0], pos[1])
+		} else {
+			dw.RequestPosition(x, y)
+			inputWindow.CenterOnScreen()
+		}
+	} else {
+		inputWindow.CenterOnScreen()
+	}
+
 	inputWindow.Show()
 }
 
@@ -469,7 +484,7 @@ func main() {
 	})
 	delBtn := widget.NewButtonWithIcon("删除", theme.DeleteIcon(), func() {
 		if hotkeyItem.Hotkey != "" {
-			d := dialog.NewConfirm("Confirmation", "确认删除吗？", func(b bool) {
+			d := dialog.NewConfirm("提示", "确认删除吗？", func(b bool) {
 				if b {
 					list.UnselectAll()
 					h.Delete(hotkeyItem.ID)
@@ -537,9 +552,12 @@ func main() {
 
 		desk.SetSystemTrayMenu(m)
 		desk.SetSystemTrayWindow(mainWindow)
+
+		systray.SetTooltip(config.Title)
 	}
 
 	mainWindow.SetCloseIntercept(func() {
+		SaveWindowPosition(mainWindow, "mainWindowPos")
 		mainWindow.Hide()
 	})
 
@@ -549,7 +567,19 @@ func main() {
 	registerAllHotkey(h.All())
 
 	mainWindow.Resize(fyne.NewSize(500, 400))
-	mainWindow.CenterOnScreen()
+
+	key, x, y := GetActiveMonitor("mainWindowPos")
+	if dw, ok := mainWindow.(desktop.Window); ok && key != "" {
+		pos := a.Preferences().IntList(key)
+		if len(pos) == 2 {
+			dw.RequestPosition(pos[0], pos[1])
+		} else {
+			dw.RequestPosition(x, y)
+			mainWindow.CenterOnScreen()
+		}
+	} else {
+		mainWindow.CenterOnScreen()
+	}
 
 	flag.BoolVar(&autostart, "autostart", false, "Run without window.")
 	flag.Parse()

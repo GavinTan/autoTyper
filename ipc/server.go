@@ -25,7 +25,7 @@ func NewServer(fw fyne.Window) {
 
 		m.HandleFunc(ShowPath, func(w http.ResponseWriter, r *http.Request) {
 			fyne.DoAndWait(func() {
-				fw.Show()
+				ShowWindow(fw)
 			})
 		})
 

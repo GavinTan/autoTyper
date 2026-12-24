@@ -10,10 +10,10 @@ build:
 
 
 darwin:
-	fyne-cross darwin -arch amd64 -app-id $(app_id) -app-version $(app_version) -icon ./icon.png -name $(app_name) -macosx-version-min 12
+	fyne-cross darwin -arch amd64 -app-id $(app_id) -app-version $(app_version) -icon ./icon.png -name $(app_name)
 
 darwin_arm:
-	fyne-cross darwin -arch arm64 -app-id $(app_id) -app-version $(app_version) -icon ./icon.png -name $(app_name) -macosx-version-min 12
+	fyne-cross darwin -arch arm64 -app-id $(app_id) -app-version $(app_version) -icon ./icon.png -name $(app_name)
 
 create_dmg:
 	mkdir tmp && mv ./release/$(app_name).app ./tmp/

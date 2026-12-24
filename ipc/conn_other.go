@@ -9,6 +9,8 @@ import (
 	"os/user"
 	"path"
 	"runtime"
+
+	"fyne.io/fyne/v2"
 )
 
 func init() {
@@ -40,4 +42,9 @@ func Listen() (net.Listener, error) {
 
 func DestroyConn() error {
 	return os.Remove(SocketPath)
+}
+
+func ShowWindow(w fyne.Window) {
+	w.Show()
+	w.RequestFocus()
 }

@@ -25,7 +25,8 @@ type cDialog struct {
 }
 
 func (c *cDialog) CreateRenderer() fyne.WidgetRenderer {
-	return widget.NewSimpleRenderer(c.container)
+	//return widget.NewSimpleRenderer(c.container)
+	return widget.NewSimpleRenderer(container.NewPadded(c.container))
 }
 
 func (a *cDialog) onSubmit() {
@@ -48,7 +49,7 @@ func NewDialog(title string, item HotkeyData) *cDialog {
 	c.textInput.SetText(item.HotkeyText)
 	c.textInput.Validator = validation.NewRegexp(`\S`, "required")
 	c.textInput.SetOnValidationChanged(func(err error) {
-		if err != nil || c.hotkeyInput.Validate() != nil {
+		if err != nil || c.hotkeyInput.Validator(c.hotkeyInput.Text) != nil {
 			c.confirmBtn.Disable()
 		} else {
 			c.confirmBtn.Enable()
@@ -59,7 +60,7 @@ func NewDialog(title string, item HotkeyData) *cDialog {
 	c.hotkeyInput.SetText(item.Hotkey)
 	c.hotkeyInput.Validator = validation.NewRegexp(`\S`, "required")
 	c.hotkeyInput.SetOnValidationChanged(func(err error) {
-		if err != nil || c.textInput.Validate() != nil {
+		if err != nil || c.textInput.Validator(c.textInput.Text) != nil {
 			c.confirmBtn.Disable()
 		} else {
 			c.confirmBtn.Enable()

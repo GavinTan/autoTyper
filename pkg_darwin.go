@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"fyne.io/fyne/v2"
 	"golang.design/x/hotkey"
 )
 
@@ -149,3 +150,9 @@ var PlistContent = `<?xml version="1.0" encoding="UTF-8"?>
 </dict>
 </plist>
 `
+
+func SaveWindowPosition(w fyne.Window, name string) {}
+
+func GetActiveMonitor(name string) (string, int, int) {
+	return "", 0, 0
+}

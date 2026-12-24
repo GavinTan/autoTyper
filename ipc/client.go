@@ -34,7 +34,7 @@ func (c *Client) Ping() error {
 }
 
 func (c *Client) sendRequest(path string) error {
-	resp, err := c.httpC.Get("http://xx/" + path)
+	resp, err := c.httpC.Get("http://autotyper/" + path)
 
 	if err != nil {
 		return err
